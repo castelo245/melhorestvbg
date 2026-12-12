@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melhores TV — Canais do mundo inteiro</title>
+<meta name="description" content="Assista canais de TV públicos do mundo inteiro, separados por país e categoria.">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#eef2ff}
+header{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.92);backdrop-filter:blur(12px);border-bottom:1px solid #26304d}
+.wrap{max-width:1280px;margin:auto;padding:16px}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.logo{font-size:28px;font-weight:900;letter-spacing:-.5px}.logo span{color:#ff3b5c}
+.tag{color:#aab6d3;font-size:14px}
+.search{flex:1;min-width:220px;display:flex;gap:10px}
+input,select{background:#151d33;color:#fff;border:1px solid #2c3a5f;border-radius:14px;padding:13px 15px;font-size:16px;outline:none}
+input{flex:1}input:focus,select:focus{border-color:#ff3b5c}
+.hero{padding:26px 16px 8px;max-width:1280px;margin:auto}
+.hero h1{font-size:clamp(28px,5vw,52px);line-height:1.05;margin:0 0 10px}
+.hero p{color:#aab6d3;font-size:17px;max-width:760px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.stat{background:#151d33;border:1px solid #26304d;border-radius:16px;padding:12px 16px}.stat b{font-size:22px;display:block}.stat span{color:#aab6d3;font-size:13px}
+.chips{display:flex;gap:8px;overflow:auto;padding:10px 0;scrollbar-width:none}
+.chip{white-space:nowrap;background:#151d33;border:1px solid #2c3a5f;color:#dbe4ff;border-radius:999px;padding:9px 14px;cursor:pointer;font-size:14px}
+.chip.active{background:#ff3b5c;border-color:#ff3b5c;color:#fff;font-weight:700}
+.playerBox{display:none;max-width:1280px;margin:10px auto;padding:0 16px}
+.playerCard{background:#05070f;border:1px solid #26304d;border-radius:20px;overflow:hidden}
+video{width:100%;aspect-ratio:16/9;background:#000;display:block}
+.now{padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.now h2{margin:0;font-size:22px}.now p{margin:4px 0 0;color:#aab6d3}
+.btn{background:#ff3b5c;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer}
+.btn.secondary{background:#1d2947}
+.grid{max-width:1280px;margin:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:linear-gradient(180deg,#18223d,#121a2e);border:1px solid #26304d;border-radius:18px;padding:16px;cursor:pointer;transition:.18s;min-height:178px;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-3px);border-color:#ff3b5c}
+.thumb{height:72px;display:flex;align-items:center;justify-content:center;background:#0d1426;border-radius:14px;margin-bottom:12px;overflow:hidden}
+.thumb img{max-width:82%;max-height:62px;object-fit:contain}
+.initial{font-size:34px;font-weight:900;color:#ff3b5c}
+.card h3{margin:0 0 6px;font-size:17px;line-height:1.25}
+.meta{color:#aab6d3;font-size:13px;line-height:1.5;margin-top:auto}
+.fav{align-self:flex-end;background:none;border:0;color:#ffd166;font-size:22px;cursor:pointer;padding:0}
+.more{display:block;margin:8px auto 36px}
+footer{color:#8b98b8;text-align:center;padding:28px 16px 44px;font-size:13px;line-height:1.6}
+@media(max-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));padding:12px}.wrap{padding:12px}.logo{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div><div class="logo">Melhores<span>TV</span></div><div class="tag">Canais públicos do mundo inteiro</div></div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Buscar canal... ex.: TV Brasil, notícias, esporte">
+    <select id="country"><option value="">🌐 Todos os países</option></select>
+  </div>
+</div></header>
+
+<section class="hero">
+  <h1>Assista TV de qualquer lugar do mundo.</h1>
+  <p>Canais públicos e gratuitos separados por país e categoria. Escolha um canal e aperte o play — sem cadastro.</p>
+  <div class="stats">
+    <div class="stat"><b id="stChannels">…</b><span>canais</span></div>
+    <div class="stat"><b id="stCountries">…</b><span>países</span></div>
+    <div class="stat"><b id="stBrazil">…</b><span>canais do Brasil</span></div>
+  </div>
+  <div class="chips" id="cats"></div>
+</section>
+
+<section class="playerBox" id="playerBox">
+  <div class="playerCard">
+    <video id="video" controls autoplay playsinline></video>
+    <div class="now"><div><h2 id="nowName"></h2><p id="nowMeta"></p></div>
+    <div><button class="btn secondary" id="favBtn">☆ Favoritar</button> <button class="btn" id="closeBtn">Fechar</button></div></div>
+  </div>
+</section>
+
+<main class="grid" id="grid"></main>
+<button class="btn more" id="moreBtn">Carregar mais canais</button>
+
+<footer>
+  Melhores TV apenas organiza links públicos de transmissão. Os canais pertencem aos seus respectivos proprietários.<br>
+  Lista M3U: <a href="public/playlist.m3u" style="color:#ff8fa3">public/playlist.m3u</a> · Fonte dos dados: projeto aberto iptv-org.
+</footer>
+
+<script>
+let ALL=[], filtered=[], shown=0, activeCat='', current=null, hls=null;
+const $=id=>document.getElementById(id);
+const favs=new Set(JSON.parse(localStorage.getItem('mtv-favs')||'[]'));
+function saveFavs(){localStorage.setItem('mtv-favs',JSON.stringify([...favs]))}
+async function load(){
+  ALL=await (await fetch('public/channels.json')).json();
+  $('stChannels').textContent=ALL.length.toLocaleString('pt-BR');
+  $('stCountries').textContent=new Set(ALL.map(c=>c.code)).size;
+  $('stBrazil').textContent=ALL.filter(c=>c.code==='BR').length;
+  const countries=[...new Map(ALL.map(c=>[c.code,c])).values()].sort((a,b)=>a.country.localeCompare(b.country,'pt-BR'));
+  for(const c of countries){const o=document.createElement('option');o.value=c.code;o.textContent=`${c.flag} ${c.country}`;$('country').appendChild(o)}
+  $('country').value='BR';
+  const cats=['Favoritos',...new Set(ALL.flatMap(c=>c.categories))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  for(const cat of cats){const b=document.createElement('button');b.className='chip';b.textContent=cat;b.onclick=()=>{activeCat=activeCat===cat?'':cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.textContent===activeCat));apply()};$('cats').appendChild(b)}
+  apply();
+}
+function apply(){
+  const q=$('q').value.trim().toLowerCase(), country=$('country').value;
+  filtered=ALL.filter(c=>(!country||c.code===country)&&(!activeCat||(activeCat==='Favoritos'?favs.has(c.id):c.categories.includes(activeCat)))&&(!q||(c.name+' '+c.country+' '+c.categories.join(' ')).toLowerCase().includes(q)));
+  shown=0;$('grid').innerHTML='';renderMore();
+}
+function renderMore(){
+  const slice=filtered.slice(shown,shown+120);shown+=slice.length;
+  for(const c of slice){
+    const card=document.createElement('article');card.className='card';
+    card.innerHTML=`<button class="fav" title="Favoritar">${favs.has(c.id)?'★':'☆'}</button>
+      <div class="thumb">${c.logo?`<img loading="lazy" src="${c.logo}" alt="" onerror="this.parentNode.innerHTML='<span class=initial>${c.name[0]||'TV'}</span>'">`:`<span class="initial">${c.name[0]||'TV'}</span>`}</div>
+      <h3>${c.name}</h3><div class="meta">${c.flag} ${c.country}<br>${c.categories.join(' · ')}${c.quality?' · '+c.quality:''}</div>`;
+    card.querySelector('.fav').onclick=e=>{e.stopPropagation();favs.has(c.id)?favs.delete(c.id):favs.add(c.id);saveFavs();apply()};
+    card.onclick=()=>play(c);
+    $('grid').appendChild(card);
+  }
+  $('moreBtn').style.display=shown<filtered.length?'block':'none';
+  $('moreBtn').textContent=`Carregar mais canais (${shown.toLocaleString('pt-BR')} de ${filtered.length.toLocaleString('pt-BR')})`;
+}
+function play(c){
+  current=c;$('playerBox').style.display='block';$('nowName').textContent=c.name;
+  $('nowMeta').textContent=`${c.flag} ${c.country} · ${c.categories.join(' · ')}`;
+  $('favBtn').textContent=favs.has(c.id)?'★ Favoritado':'☆ Favoritar';
+  const v=$('video');if(hls){hls.destroy();hls=null}
+  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=c.url}
+  else if(window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true});hls.loadSource(c.url);hls.attachMedia(v)}
+  else{v.src=c.url}
+  v.play().catch(()=>{});
+  $('playerBox').scrollIntoView({behavior:'smooth'});
+}
+$('q').addEventListener('input',apply);
+$('country').addEventListener('change',apply);
+$('moreBtn').onclick=renderMore;
+$('closeBtn').onclick=()=>{const v=$('video');v.pause();v.removeAttribute('src');if(hls)hls.destroy();$('playerBox').style.display='none'};
+$('favBtn').onclick=()=>{if(!current)return;favs.has(current.id)?favs.delete(current.id):favs.add(current.id);saveFavs();play(current)};
+load().catch(()=>{$('grid').innerHTML='<p>Não foi possível carregar a lista de canais.</p>'});
+</script>
+</body>
+</html>
